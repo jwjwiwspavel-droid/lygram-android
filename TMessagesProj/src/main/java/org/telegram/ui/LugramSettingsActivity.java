@@ -1,9 +1,7 @@
 package org.telegram.ui;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -188,7 +186,7 @@ public class LugramSettingsActivity extends BaseFragment {
         textView.setTextColor(color);
         textView.setTypeface(Typeface.create(
                 medium ? "sans-serif-medium" : "sans-serif",
-                medium ? Typeface.NORMAL : Typeface.NORMAL
+                Typeface.NORMAL
         ));
         textView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         return textView;
