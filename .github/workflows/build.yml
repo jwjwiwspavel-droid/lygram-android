@@ -1,1 +1,25 @@
+name: Build Lugram APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: ./gradlew :TMessagesProj_App:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lugram-debug-apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
