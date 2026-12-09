@@ -31,6 +31,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
+import org.telegram.messenger.LugramConfig;
 import org.telegram.messenger.SecureDocument;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
@@ -45,6 +46,11 @@ public class BackupImageView extends View {
     public ColorFilter animatedEmojiDrawableColorFilter;
     private AvatarDrawable avatarDrawable;
     boolean attached;
+
+    /** Lugram: this view shows an avatar (set through setForUserOrChat), so the avatar shape setting applies to it. */
+    private AvatarDrawable lugramAvatarDrawable;
+    private boolean lugramAvatar;
+    private int lugramRequestedRadius = -1;
 
     protected boolean hasBlur;
     protected boolean blurAllowed;
@@ -162,12 +168,18 @@ public class BackupImageView extends View {
     }
 
     public void setForUserOrChat(TLObject object, AvatarDrawable avatarDrawable) {
+        lugramAvatar = true;
+        lugramAvatarDrawable = avatarDrawable;
         imageReceiver.setForUserOrChat(object, avatarDrawable);
+        lugramReapplyShape();
         onNewImageSet();
     }
 
     public void setForUserOrChat(TLObject object, AvatarDrawable avatarDrawable, Object parent) {
+        lugramAvatar = true;
+        lugramAvatarDrawable = avatarDrawable;
         imageReceiver.setForUserOrChat(object, avatarDrawable, parent);
+        lugramReapplyShape();
         onNewImageSet();
     }
 
@@ -256,11 +268,54 @@ public class BackupImageView extends View {
     }
 
     public void setRoundRadius(int value) {
+        lugramRequestedRadius = value;
+        value = lugramAdjustRadius(value);
         imageReceiver.setRoundRadius(value);
         if (blurAllowed) {
             blurImageReceiver.setRoundRadius(value);
         }
         invalidate();
+    }
+
+    /**
+     * Lugram: for an avatar that was meant to be round (a radius of about half its side or more) the avatar shape
+     * setting picks the corner radius instead. Other radii are left as they are.
+     */
+    private int lugramAdjustRadius(int value) {
+        if (!lugramAvatar) {
+            return value;
+        }
+        final int size = Math.min(getWidth(), getHeight());
+        if (size <= 0 || value < size * 0.45f) {
+            return value;
+        }
+        final float fraction = LugramConfig.get().getAvatarCornerFraction();
+        if (fraction >= 0.5f) {
+            return value;
+        }
+        return Math.round(size * fraction);
+    }
+
+    private void lugramReapplyShape() {
+        if (!lugramAvatar || lugramRequestedRadius < 0) {
+            return;
+        }
+        final int value = lugramAdjustRadius(lugramRequestedRadius);
+        imageReceiver.setRoundRadius(value);
+        if (blurAllowed) {
+            blurImageReceiver.setRoundRadius(value);
+        }
+        // the letters-on-colour placeholder is a circle unless it is given a radius
+        if (lugramAvatarDrawable != null && value != lugramRequestedRadius) {
+            lugramAvatarDrawable.setRoundRadius(Math.max(1, value)); // 0 would mean a circle there
+        }
+        invalidate();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        lugramReapplyShape();
     }
 
     public void setRoundRadius(int tl, int tr, int bl, int br) {
