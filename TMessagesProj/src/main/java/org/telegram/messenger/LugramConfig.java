@@ -17,6 +17,7 @@ public final class LugramConfig {
     private static final String KEY_DARK_BY_DEFAULT = "dark_by_default";
     private static final String KEY_AVATAR_SHAPE = "avatar_shape";
     private static final String KEY_HIDDEN_TABS = "hidden_tabs";
+    private static final String KEY_CORNER_STYLE = "corner_style";
 
     /** Avatar shapes. The corner radius is a fraction of the avatar's smaller side. */
     public static final int SHAPE_CIRCLE = 0;
@@ -24,6 +25,12 @@ public final class LugramConfig {
     public static final int SHAPE_ROUNDED_SQUARE = 2;
     public static final int SHAPE_SQUARE = 3;
     public static final int SHAPES_COUNT = 4;
+
+    /** Corner styles for UI elements (cards, buttons, sheets). */
+    public static final int CORNER_SHARP = 0;
+    public static final int CORNER_MEDIUM = 1;
+    public static final int CORNER_ROUND = 2;
+    public static final int CORNERS_COUNT = 3;
 
     /**
      * Bottom tabs, by the order they are added to the bar:
@@ -104,6 +111,29 @@ public final class LugramConfig {
             case SHAPE_CIRCLE:
             default:
                 return 0.5f;
+        }
+    }
+
+    /** One of the CORNER_* constants. */
+    public int getCornerStyle() {
+        final int value = prefs.getInt(KEY_CORNER_STYLE, CORNER_MEDIUM);
+        return value >= 0 && value < CORNERS_COUNT ? value : CORNER_MEDIUM;
+    }
+
+    public void setCornerStyle(int style) {
+        prefs.edit().putInt(KEY_CORNER_STYLE, style).apply();
+    }
+
+    /** Corner radius for UI elements in dp, according to the chosen corner style. */
+    public int getCornerRadiusDp() {
+        switch (getCornerStyle()) {
+            case CORNER_SHARP:
+                return 4;
+            case CORNER_ROUND:
+                return 20;
+            case CORNER_MEDIUM:
+            default:
+                return 12;
         }
     }
 
