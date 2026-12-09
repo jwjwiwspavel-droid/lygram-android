@@ -26,7 +26,14 @@ public class LugramSettingsActivity extends BaseFragment {
             "Квадрат"
     };
 
+    private static final String[] CORNER_NAMES = {
+            "Острые углы",
+            "Средние скругления",
+            "Сильные скругления"
+    };
+
     private final TextCheckCell[] shapeCells = new TextCheckCell[LugramConfig.SHAPES_COUNT];
+    private final TextCheckCell[] cornerCells = new TextCheckCell[LugramConfig.CORNERS_COUNT];
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -101,9 +108,27 @@ public class LugramSettingsActivity extends BaseFragment {
             cell.setTextAndCheck(SHAPE_NAMES[i], shape == currentShape, i < LugramConfig.SHAPES_COUNT - 1);
             cell.setOnClickListener(v -> {
                 config.setAvatarShape(shape);
-                updateShapeCells(shape);
+                updateChoice(shapeCells, shape);
             });
             shapeCells[i] = cell;
+            column.addView(cell);
+        }
+
+        // Corner style for UI elements: also a single choice.
+        HeaderCell cornerHeader = new HeaderCell(context);
+        cornerHeader.setText("Скругления элементов");
+        column.addView(cornerHeader);
+
+        final int currentCorner = config.getCornerStyle();
+        for (int i = 0; i < LugramConfig.CORNERS_COUNT; i++) {
+            final int corner = i;
+            TextCheckCell cell = new TextCheckCell(context);
+            cell.setTextAndCheck(CORNER_NAMES[i], corner == currentCorner, i < LugramConfig.CORNERS_COUNT - 1);
+            cell.setOnClickListener(v -> {
+                config.setCornerStyle(corner);
+                updateChoice(cornerCells, corner);
+            });
+            cornerCells[i] = cell;
             column.addView(cell);
         }
 
@@ -119,10 +144,10 @@ public class LugramSettingsActivity extends BaseFragment {
         return fragmentView;
     }
 
-    private void updateShapeCells(int selected) {
-        for (int i = 0; i < shapeCells.length; i++) {
-            if (shapeCells[i] != null) {
-                shapeCells[i].setChecked(i == selected);
+    private static void updateChoice(TextCheckCell[] cells, int selected) {
+        for (int i = 0; i < cells.length; i++) {
+            if (cells[i] != null) {
+                cells[i].setChecked(i == selected);
             }
         }
     }
@@ -132,9 +157,9 @@ public class LugramSettingsActivity extends BaseFragment {
         final TextCheckCell cell = new TextCheckCell(context);
         cell.setTextAndCheck(title, !config.isTabHidden(tab), divider);
         cell.setOnClickListener(v -> {
-            boolean visible = config.isTabHidden(tab);
-            config.setTabHidden(tab, !visible);
-            cell.setChecked(visible);
+            boolean wasHidden = config.isTabHidden(tab);
+            config.setTabHidden(tab, !wasHidden);
+            cell.setChecked(wasHidden);
         });
         column.addView(cell);
     }
