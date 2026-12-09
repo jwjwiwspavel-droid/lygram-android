@@ -1,11 +1,16 @@
 package org.telegram.messenger;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -46,6 +51,11 @@ public final class LugramBadges {
     public interface Callback {
         /** Called on the UI thread. The list is never null. */
         void onBadges(long userId, List<Badge> badges);
+    }
+
+    public interface DrawableCallback {
+        /** Called on the UI thread with a drawable sized for the name line, or null. */
+        void onDrawable(Drawable drawable);
     }
 
     private static final class Entry {
@@ -90,6 +100,25 @@ public final class LugramBadges {
             }
             final List<Badge> result = badges;
             AndroidUtilities.runOnUIThread(() -> callback.onBadges(userId, result));
+        });
+    }
+
+    /** Downloads the badge image in the background and returns a small drawable on the UI thread. */
+    public static void loadDrawable(final Badge badge, final DrawableCallback callback) {
+        Utilities.globalQueue.postRunnable(() -> {
+            Drawable result = null;
+            try (InputStream in = new URL(badge.imageUrl).openStream()) {
+                Bitmap bitmap = BitmapFactory.decodeStream(in);
+                if (bitmap != null) {
+                    int size = AndroidUtilities.dp(18);
+                    result = new BitmapDrawable(ApplicationLoader.applicationContext.getResources(),
+                            Bitmap.createScaledBitmap(bitmap, size, size, true));
+                }
+            } catch (Exception e) {
+                FileLog.e("LugramBadges: failed to load badge image " + badge.imageUrl, e);
+            }
+            final Drawable drawable = result;
+            AndroidUtilities.runOnUIThread(() -> callback.onDrawable(drawable));
         });
     }
 
