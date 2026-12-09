@@ -1,4 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="AppName">Луграм</string>
+    <string name="AppNameBeta">Луграм Beta</string>
+    <string name="NoChats">Добро пожаловать в Луграм</string>
+    <string name="NotificationHiddenName">Луграм</string>
+    <string name="NotificationHiddenChatName">Луграм</string>
+    <string name="SecretChatName">Луграм</string>
+    <string name="MapPreviewProviderTelegram">Луграм</string>
+    <string name="NotificationContactJoined">%1$s присоединился к Луграм!</string>
+    <string name="ContactJoined">Контакт присоединился к Луграм</string>
+    <string name="InviteText2">Привет, я пользуюсь Луграм для общения. Присоединяйся! Скачать можно здесь: %1$s</string>
+    <string name="InviteFriendsHelp">Выберите контакты, чтобы пригласить их в Луграм</string>
+    <string name="InviteToTelegram">ПРИГЛАСИТЬ В ЛУГРАМ</string>
+    <string name="ShareTelegram2">Поделиться Луграм</string>
+    <string name="ContactNotRegisteredTitle">Пригласить в Луграм</string>
+    <string name="ContactNotRegistered">%1$s ещё не в Луграм. Пригласить его присоединиться?</string>
+    <string name="NoContactsYet3Sub">У вас пока нет контактов в Луграм. Может, добавить их?</string>
+    <string name="YourContacts">Ваши контакты в Луграм</string>
+    <string name="UpdateContactsMessage">Луграм обнаружил много несинхронизированных контактов. Синхронизировать их сейчас? Выберите «ОК», если используете своё устройство, SIM-карту и аккаунт Google.</string>
+    <string name="ContactsPermissionAlert">**Луграм** нужен доступ к вашим контактам, чтобы вы могли связываться с друзьями на всех ваших устройствах.</string>
+    <string name="NotificationsPermissionAlertSubtitle">Разрешите Луграм отправлять вам уведомления, чтобы быть на связи с друзьями и семьёй.</string>
+    <string name="NotificationsServiceConnectionInfo">Поддерживать фоновое соединение с Луграм для надёжных уведомлений.</string>
+    <string name="SentAppCodeTitle">Проверьте сообщения в Луграм</string>
+    <string name="SentAppCode">Мы отправили код в приложение **Луграм** на вашем другом устройстве.</string>
+    <string name="SentAppCodeWithPhone">Мы отправили код в приложение **Луграм** для %1$s на вашем другом устройстве.</string>
+    <string name="OtherLoginCode">Ваш код входа: **%1$s**. Введите его в приложении Луграм, где вы пытаетесь войти.\n\nНикому не сообщайте этот код.</string>
+    <string name="CallText">Луграм позвонит вам через %1$d:%2$02d</string>
+    <string name="BlockUserAlert">Заблокировать **%1$s**, чтобы он не мог писать вам и звонить в Луграм?</string>
+    <string name="BlockUserMessage">Заблокировать **%1$s**, чтобы он не мог писать вам и звонить в Луграм?</string>
+    <string name="BlockUsersMessage">Заблокировать **%1$s**, чтобы он не мог писать вам и звонить в Луграм?</string>
+    <string name="ChannelLinkInfo">Любой пользователь Луграм сможет присоединиться к вашему каналу по этой ссылке.</string>
+    <string name="LinkInfo">Любой, у кого установлен Луграм, сможет присоединиться к вашей группе по этой ссылке.</string>
+    <string name="PhoneNumberHelp">Вы можете изменить номер в Луграм здесь. Аккаунт и все ваши облачные данные — сообщения, медиа, контакты и т. д. — будут перенесены на новый номер.</string>
+    <string name="ChangePhoneNumberOccupied">Номер %1$s уже привязан к аккаунту в Луграм. Удалите этот аккаунт перед переносом на новый номер.</string>
+    <string name="ProfilePopupNotificationInfo">Новые сообщения от этого контакта будут появляться на экране, когда вы не используете Луграм.</string>
+    <string name="ImportDoneInfo">Освободите место на устройстве, импортировав больше чатов в Луграм.</string>
+    <string name="ImportStickersDoneInfo">Импортируйте больше стикеров в Луграм и делитесь ими с друзьями.</string>
+    <string name="SecretWebPageInfo">Предпросмотр ссылок будет создаваться на серверах Луграм. Мы не храним данные о ссылках, которые вы отправляете.</string>
+    <string name="UsernameHelp">Вы можете выбрать имя пользователя в **Луграм**. Тогда другие смогут найти вас по нему и написать без знания вашего номера телефона.\n\nМожно использовать **a–z**, **0–9** и подчёркивания. Минимальная длина — **5** символов.</string>
+    <string name="GotAQuestion">Есть вопрос\nо Луграм?</string>
+    <string name="ReportSentInfo">Модераторы Луграм рассмотрят вашу жалобу.\nСпасибо за сотрудничество!</string>
+    <string name="CreateNewThemeAlert">Вы можете создать свою тему, изменив цвета в приложении.\n\nВсегда можно вернуться к стандартной теме Луграм.</string>
+    <string name="LanguageUnknownCustomAlert">К сожалению, этот пользовательский языковой пакет (**%1$s**) не содержит данных для Луграм на Android.</string>
+    <string name="TelegramVersion">Луграм для Android %1$s</string>
 </resources>
