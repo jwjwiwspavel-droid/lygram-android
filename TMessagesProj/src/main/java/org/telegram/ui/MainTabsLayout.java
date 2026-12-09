@@ -22,6 +22,7 @@ import androidx.dynamicanimation.animation.SpringForce;
 import android.util.Log;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LugramConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
@@ -52,6 +53,21 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     public MainTabsLayout(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
+    }
+
+    /**
+     * Lugram: a tab the user hid in the Lugram settings stays out of the bar. The tabs are the only children and are
+     * added in a fixed order (News, Chats, Contacts, Settings, Calls, Profile), so a child's index is its tab.
+     */
+    @Override
+    public void setViewVisible(View child, boolean visible, boolean animated) {
+        if (visible && child != null) {
+            final int tab = indexOfChild(child);
+            if (tab >= 0 && LugramConfig.get().isTabHidden(tab)) {
+                visible = false;
+            }
+        }
+        super.setViewVisible(child, visible, animated);
     }
 
     private static final float[] PASS_TEXT_SIZES_DP = {12f, 12f, 10f};
@@ -258,7 +274,6 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             ((GlassTabView) entry.item.view).setVisualWidth(width);
         }
     }
-
 
 
 
