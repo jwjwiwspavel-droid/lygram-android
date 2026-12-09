@@ -15,6 +15,26 @@ public final class LugramConfig {
     private static final String KEY_HIDE_PROMO = "hide_promo";
     private static final String KEY_SHOW_BADGE = "show_badge";
     private static final String KEY_DARK_BY_DEFAULT = "dark_by_default";
+    private static final String KEY_AVATAR_SHAPE = "avatar_shape";
+    private static final String KEY_HIDDEN_TABS = "hidden_tabs";
+
+    /** Avatar shapes. The corner radius is a fraction of the avatar's smaller side. */
+    public static final int SHAPE_CIRCLE = 0;
+    public static final int SHAPE_SQUIRCLE = 1;
+    public static final int SHAPE_ROUNDED_SQUARE = 2;
+    public static final int SHAPE_SQUARE = 3;
+    public static final int SHAPES_COUNT = 4;
+
+    /**
+     * Bottom tabs, by the order they are added to the bar:
+     * 0 News, 1 Chats, 2 Contacts, 3 Settings, 4 Calls, 5 Profile.
+     */
+    public static final int TAB_NEWS = 0;
+    public static final int TAB_CHATS = 1;
+    public static final int TAB_CONTACTS = 2;
+    public static final int TAB_SETTINGS = 3;
+    public static final int TAB_CALLS = 4;
+    public static final int TAB_PROFILE = 5;
 
     private static volatile LugramConfig instance;
 
@@ -60,5 +80,48 @@ public final class LugramConfig {
 
     public void setDarkByDefault(boolean value) {
         prefs.edit().putBoolean(KEY_DARK_BY_DEFAULT, value).apply();
+    }
+
+    /** One of the SHAPE_* constants. */
+    public int getAvatarShape() {
+        final int value = prefs.getInt(KEY_AVATAR_SHAPE, SHAPE_CIRCLE);
+        return value >= 0 && value < SHAPES_COUNT ? value : SHAPE_CIRCLE;
+    }
+
+    public void setAvatarShape(int shape) {
+        prefs.edit().putInt(KEY_AVATAR_SHAPE, shape).apply();
+    }
+
+    /** The corner radius of an avatar as a fraction of its smaller side; 0.5 is a circle. */
+    public float getAvatarCornerFraction() {
+        switch (getAvatarShape()) {
+            case SHAPE_SQUIRCLE:
+                return 0.34f;
+            case SHAPE_ROUNDED_SQUARE:
+                return 0.18f;
+            case SHAPE_SQUARE:
+                return 0f;
+            case SHAPE_CIRCLE:
+            default:
+                return 0.5f;
+        }
+    }
+
+    /** Only News, Contacts and Calls can be hidden: Chats, Settings and Profile always stay. */
+    public static boolean canHideTab(int tab) {
+        return tab == TAB_NEWS || tab == TAB_CONTACTS || tab == TAB_CALLS;
+    }
+
+    public boolean isTabHidden(int tab) {
+        return canHideTab(tab) && (prefs.getInt(KEY_HIDDEN_TABS, 0) & (1 << tab)) != 0;
+    }
+
+    public void setTabHidden(int tab, boolean hidden) {
+        if (!canHideTab(tab)) {
+            return;
+        }
+        int mask = prefs.getInt(KEY_HIDDEN_TABS, 0);
+        mask = hidden ? (mask | (1 << tab)) : (mask & ~(1 << tab));
+        prefs.edit().putInt(KEY_HIDDEN_TABS, mask).apply();
     }
 }
