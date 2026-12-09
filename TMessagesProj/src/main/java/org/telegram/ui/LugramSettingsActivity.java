@@ -6,11 +6,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.LugramConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCheckCell;
 
 /**
@@ -18,6 +18,15 @@ import org.telegram.ui.Cells.TextCheckCell;
  * Values are stored in LugramConfig, separate from Telegram's own settings.
  */
 public class LugramSettingsActivity extends BaseFragment {
+
+    private static final String[] SHAPE_NAMES = {
+            "Круг",
+            "Сквиркл",
+            "Скруглённый квадрат",
+            "Квадрат"
+    };
+
+    private final TextCheckCell[] shapeCells = new TextCheckCell[LugramConfig.SHAPES_COUNT];
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -80,6 +89,53 @@ public class LugramSettingsActivity extends BaseFragment {
         });
         column.addView(darkDefault);
 
+        // Avatar shape: a single choice among four, shown as radio-style rows.
+        HeaderCell shapeHeader = new HeaderCell(context);
+        shapeHeader.setText("Форма аватарок");
+        column.addView(shapeHeader);
+
+        final int currentShape = config.getAvatarShape();
+        for (int i = 0; i < LugramConfig.SHAPES_COUNT; i++) {
+            final int shape = i;
+            TextCheckCell cell = new TextCheckCell(context);
+            cell.setTextAndCheck(SHAPE_NAMES[i], shape == currentShape, i < LugramConfig.SHAPES_COUNT - 1);
+            cell.setOnClickListener(v -> {
+                config.setAvatarShape(shape);
+                updateShapeCells(shape);
+            });
+            shapeCells[i] = cell;
+            column.addView(cell);
+        }
+
+        // Bottom bar: News, Contacts and Calls can be hidden; the rest always stay.
+        HeaderCell tabsHeader = new HeaderCell(context);
+        tabsHeader.setText("Нижняя панель");
+        column.addView(tabsHeader);
+
+        addTabToggle(context, column, config, LugramConfig.TAB_NEWS, "Показывать «Новости»", true);
+        addTabToggle(context, column, config, LugramConfig.TAB_CONTACTS, "Показывать «Контакты»", true);
+        addTabToggle(context, column, config, LugramConfig.TAB_CALLS, "Показывать «Звонки»", false);
+
         return fragmentView;
+    }
+
+    private void updateShapeCells(int selected) {
+        for (int i = 0; i < shapeCells.length; i++) {
+            if (shapeCells[i] != null) {
+                shapeCells[i].setChecked(i == selected);
+            }
+        }
+    }
+
+    private void addTabToggle(Context context, LinearLayout column, LugramConfig config,
+                              int tab, String title, boolean divider) {
+        final TextCheckCell cell = new TextCheckCell(context);
+        cell.setTextAndCheck(title, !config.isTabHidden(tab), divider);
+        cell.setOnClickListener(v -> {
+            boolean visible = config.isTabHidden(tab);
+            config.setTabHidden(tab, !visible);
+            cell.setChecked(visible);
+        });
+        column.addView(cell);
     }
 }
