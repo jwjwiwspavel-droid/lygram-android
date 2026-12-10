@@ -1,23 +1,36 @@
 package org.telegram.ui;
 
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LugramConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Cells.TextSettingsCell;
 
 /**
  * Lugram client settings, shown in the main settings menu.
  * Values are stored in LugramConfig, separate from Telegram's own settings.
+ *
+ * Organised in sections, like other Telegram clients: the main page links to
+ * Appearance, Bottom bar and General.
  */
 public class LugramSettingsActivity extends BaseFragment {
+
+    public static final int PAGE_MAIN = 0;
+    public static final int PAGE_APPEARANCE = 1;
+    public static final int PAGE_TABS = 2;
+    public static final int PAGE_GENERAL = 3;
 
     private static final String[] SHAPE_NAMES = {
             "Круг",
@@ -32,8 +45,19 @@ public class LugramSettingsActivity extends BaseFragment {
             "Сильные скругления"
     };
 
-    private final TextCheckCell[] shapeCells = new TextCheckCell[LugramConfig.SHAPES_COUNT];
-    private final TextCheckCell[] cornerCells = new TextCheckCell[LugramConfig.CORNERS_COUNT];
+    private interface IntCallback {
+        void run(int value);
+    }
+
+    private final int page;
+
+    public LugramSettingsActivity() {
+        this(PAGE_MAIN);
+    }
+
+    public LugramSettingsActivity(int page) {
+        this.page = page;
+    }
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -44,7 +68,7 @@ public class LugramSettingsActivity extends BaseFragment {
     public View createView(Context context) {
         setHasOwnBackground(true);
         simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle("Луграм");
+        simpleActionBar.setTitle(getPageTitle());
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -55,6 +79,7 @@ public class LugramSettingsActivity extends BaseFragment {
         });
 
         FrameLayout frameLayout = new FrameLayout(context);
+        frameLayout.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
         fragmentView = frameLayout;
 
         ScrollView scrollView = new ScrollView(context);
@@ -68,6 +93,75 @@ public class LugramSettingsActivity extends BaseFragment {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         final LugramConfig config = LugramConfig.get();
+        switch (page) {
+            case PAGE_APPEARANCE:
+                buildAppearance(context, column, config);
+                break;
+            case PAGE_TABS:
+                buildTabs(context, column, config);
+                break;
+            case PAGE_GENERAL:
+                buildGeneral(context, column, config);
+                break;
+            case PAGE_MAIN:
+            default:
+                buildMain(context, column);
+                break;
+        }
+        return fragmentView;
+    }
+
+    private String getPageTitle() {
+        switch (page) {
+            case PAGE_APPEARANCE:
+                return "Внешний вид";
+            case PAGE_TABS:
+                return "Нижняя панель";
+            case PAGE_GENERAL:
+                return "Общие";
+            case PAGE_MAIN:
+            default:
+                return "Луграм";
+        }
+    }
+
+    // ---------------------------------------------------------------- pages
+
+    private void buildMain(Context context, LinearLayout column) {
+        addNav(context, column, "Внешний вид", "Цвет, аватарки, скругления", true,
+                () -> presentFragment(new LugramSettingsActivity(PAGE_APPEARANCE)));
+        addNav(context, column, "Нижняя панель", "Скрыть вкладки", true,
+                () -> presentFragment(new LugramSettingsActivity(PAGE_TABS)));
+        addNav(context, column, "Общие", "Баннеры, значок, тема", false,
+                () -> presentFragment(new LugramSettingsActivity(PAGE_GENERAL)));
+    }
+
+    private void buildAppearance(Context context, LinearLayout column, LugramConfig config) {
+        addHeader(context, column, "Акцентный цвет");
+        column.addView(createColorRow(context, config));
+        if (LugramTheme.isDynamicColorSupported()) {
+            addNav(context, column, "Цвет из обоев (Material You)", null, true,
+                    () -> LugramTheme.applyAccent(this, LugramTheme.getSystemAccent(context)));
+        }
+        addNav(context, column, "Сбросить цвет", null, false,
+                () -> LugramTheme.resetAccent(this));
+
+        addHeader(context, column, "Форма аватарок");
+        addChoices(context, column, SHAPE_NAMES, config.getAvatarShape(), shape -> config.setAvatarShape(shape));
+
+        addHeader(context, column, "Скругления пузырей сообщений");
+        addChoices(context, column, CORNER_NAMES, config.getCornerStyle(), style -> LugramTheme.applyCornerStyle(style));
+    }
+
+    private void buildTabs(Context context, LinearLayout column, LugramConfig config) {
+        addHeader(context, column, "Вкладки (изменения после перезапуска)");
+        addTabToggle(context, column, config, LugramConfig.TAB_NEWS, "Показывать «Новости»", true);
+        addTabToggle(context, column, config, LugramConfig.TAB_CONTACTS, "Показывать «Контакты»", true);
+        addTabToggle(context, column, config, LugramConfig.TAB_CALLS, "Показывать «Звонки»", false);
+    }
+
+    private void buildGeneral(Context context, LinearLayout column, LugramConfig config) {
+        addHeader(context, column, "Общие");
 
         final TextCheckCell hidePromo = new TextCheckCell(context);
         hidePromo.setTextAndCheck("Скрывать рекламу и баннеры Premium", config.isPromoHidden(), true);
@@ -95,60 +189,43 @@ public class LugramSettingsActivity extends BaseFragment {
             darkDefault.setChecked(value);
         });
         column.addView(darkDefault);
-
-        // Avatar shape: a single choice among four, shown as radio-style rows.
-        HeaderCell shapeHeader = new HeaderCell(context);
-        shapeHeader.setText("Форма аватарок");
-        column.addView(shapeHeader);
-
-        final int currentShape = config.getAvatarShape();
-        for (int i = 0; i < LugramConfig.SHAPES_COUNT; i++) {
-            final int shape = i;
-            TextCheckCell cell = new TextCheckCell(context);
-            cell.setTextAndCheck(SHAPE_NAMES[i], shape == currentShape, i < LugramConfig.SHAPES_COUNT - 1);
-            cell.setOnClickListener(v -> {
-                config.setAvatarShape(shape);
-                updateChoice(shapeCells, shape);
-            });
-            shapeCells[i] = cell;
-            column.addView(cell);
-        }
-
-        // Corner style for UI elements: also a single choice.
-        HeaderCell cornerHeader = new HeaderCell(context);
-        cornerHeader.setText("Скругления элементов");
-        column.addView(cornerHeader);
-
-        final int currentCorner = config.getCornerStyle();
-        for (int i = 0; i < LugramConfig.CORNERS_COUNT; i++) {
-            final int corner = i;
-            TextCheckCell cell = new TextCheckCell(context);
-            cell.setTextAndCheck(CORNER_NAMES[i], corner == currentCorner, i < LugramConfig.CORNERS_COUNT - 1);
-            cell.setOnClickListener(v -> {
-                config.setCornerStyle(corner);
-                updateChoice(cornerCells, corner);
-            });
-            cornerCells[i] = cell;
-            column.addView(cell);
-        }
-
-        // Bottom bar: News, Contacts and Calls can be hidden; the rest always stay.
-        HeaderCell tabsHeader = new HeaderCell(context);
-        tabsHeader.setText("Нижняя панель");
-        column.addView(tabsHeader);
-
-        addTabToggle(context, column, config, LugramConfig.TAB_NEWS, "Показывать «Новости»", true);
-        addTabToggle(context, column, config, LugramConfig.TAB_CONTACTS, "Показывать «Контакты»", true);
-        addTabToggle(context, column, config, LugramConfig.TAB_CALLS, "Показывать «Звонки»", false);
-
-        return fragmentView;
     }
 
-    private static void updateChoice(TextCheckCell[] cells, int selected) {
-        for (int i = 0; i < cells.length; i++) {
-            if (cells[i] != null) {
-                cells[i].setChecked(i == selected);
-            }
+    // -------------------------------------------------------------- helpers
+
+    private void addHeader(Context context, LinearLayout column, String text) {
+        HeaderCell header = new HeaderCell(context);
+        header.setText(text);
+        column.addView(header);
+    }
+
+    private void addNav(Context context, LinearLayout column, String title, String value,
+                        boolean divider, Runnable onClick) {
+        TextSettingsCell cell = new TextSettingsCell(context);
+        if (value == null) {
+            cell.setText(title, divider);
+        } else {
+            cell.setTextAndValue(title, value, divider);
+        }
+        cell.setOnClickListener(v -> onClick.run());
+        column.addView(cell);
+    }
+
+    /** A single choice among several, shown as radio-style rows. */
+    private void addChoices(Context context, LinearLayout column, String[] names, int selected, IntCallback onChoose) {
+        final TextCheckCell[] cells = new TextCheckCell[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int index = i;
+            TextCheckCell cell = new TextCheckCell(context);
+            cell.setTextAndCheck(names[i], index == selected, i < names.length - 1);
+            cell.setOnClickListener(v -> {
+                onChoose.run(index);
+                for (int j = 0; j < cells.length; j++) {
+                    cells[j].setChecked(j == index);
+                }
+            });
+            cells[i] = cell;
+            column.addView(cell);
         }
     }
 
@@ -162,5 +239,38 @@ public class LugramSettingsActivity extends BaseFragment {
             cell.setChecked(wasHidden);
         });
         column.addView(cell);
+    }
+
+    /** A row of round color swatches with Material 3 baseline accents. */
+    private View createColorRow(Context context, LugramConfig config) {
+        HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(8), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
+        scroll.addView(row, new HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT));
+
+        final int current = config.getAccentColor();
+        for (int i = 0; i < LugramTheme.PALETTE.length; i++) {
+            final int color = LugramTheme.PALETTE[i];
+            View swatch = new View(context);
+            GradientDrawable drawable = new GradientDrawable();
+            drawable.setShape(GradientDrawable.OVAL);
+            drawable.setColor(color);
+            if (color == current) {
+                drawable.setStroke(AndroidUtilities.dp(3), Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            }
+            swatch.setBackground(drawable);
+            swatch.setOnClickListener(v -> LugramTheme.applyAccent(this, color));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    AndroidUtilities.dp(44), AndroidUtilities.dp(44));
+            params.setMargins(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
+            row.addView(swatch, params);
+        }
+        return scroll;
     }
 }
