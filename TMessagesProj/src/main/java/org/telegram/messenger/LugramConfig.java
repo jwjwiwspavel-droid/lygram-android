@@ -18,6 +18,8 @@ public final class LugramConfig {
     private static final String KEY_AVATAR_SHAPE = "avatar_shape";
     private static final String KEY_HIDDEN_TABS = "hidden_tabs";
     private static final String KEY_CORNER_STYLE = "corner_style";
+    private static final String KEY_ACCENT_COLOR = "accent_color";
+    private static final String KEY_ACCENT_ID_PREFIX = "accent_id_";
 
     /** Avatar shapes. The corner radius is a fraction of the avatar's smaller side. */
     public static final int SHAPE_CIRCLE = 0;
@@ -26,7 +28,7 @@ public final class LugramConfig {
     public static final int SHAPE_SQUARE = 3;
     public static final int SHAPES_COUNT = 4;
 
-    /** Corner styles for UI elements (cards, buttons, sheets). */
+    /** Corner styles for UI elements (message bubbles, cards, buttons). */
     public static final int CORNER_SHARP = 0;
     public static final int CORNER_MEDIUM = 1;
     public static final int CORNER_ROUND = 2;
@@ -116,8 +118,8 @@ public final class LugramConfig {
 
     /** One of the CORNER_* constants. */
     public int getCornerStyle() {
-        final int value = prefs.getInt(KEY_CORNER_STYLE, CORNER_MEDIUM);
-        return value >= 0 && value < CORNERS_COUNT ? value : CORNER_MEDIUM;
+        final int value = prefs.getInt(KEY_CORNER_STYLE, CORNER_ROUND);
+        return value >= 0 && value < CORNERS_COUNT ? value : CORNER_ROUND;
     }
 
     public void setCornerStyle(int style) {
@@ -128,13 +130,31 @@ public final class LugramConfig {
     public int getCornerRadiusDp() {
         switch (getCornerStyle()) {
             case CORNER_SHARP:
-                return 4;
-            case CORNER_ROUND:
-                return 20;
+                return 3;
             case CORNER_MEDIUM:
+                return 10;
+            case CORNER_ROUND:
             default:
-                return 12;
+                return 17;
         }
+    }
+
+    /** The accent color chosen in Lugram settings, or 0 when none was chosen. */
+    public int getAccentColor() {
+        return prefs.getInt(KEY_ACCENT_COLOR, 0);
+    }
+
+    public void setAccentColor(int color) {
+        prefs.edit().putInt(KEY_ACCENT_COLOR, color).apply();
+    }
+
+    /** Id of the theme accent that Lugram created for the given theme, or 0. */
+    public int getAccentId(String themeName) {
+        return prefs.getInt(KEY_ACCENT_ID_PREFIX + themeName, 0);
+    }
+
+    public void setAccentId(String themeName, int id) {
+        prefs.edit().putInt(KEY_ACCENT_ID_PREFIX + themeName, id).apply();
     }
 
     /** Only News, Contacts and Calls can be hidden: Chats, Settings and Profile always stay. */
